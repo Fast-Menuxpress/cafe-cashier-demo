@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كاشير الكافيه</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3ece4;color:#2b1d14}
+header{background:#4b2e1e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;flex:1}
+header button{background:#c8955a;color:#2b1d14;border:0;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-family:inherit}
+main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:calc(100vh - 56px)}
+.menu{overflow:auto}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cats button{padding:8px 14px;border:0;border-radius:20px;background:#e3d3c2;cursor:pointer;font-family:inherit;font-size:15px}
+.cats button.on{background:#4b2e1e;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{background:#fff;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 1px 3px #0003;user-select:none}
+.item:active{transform:scale(.96)}
+.item b{display:block;font-size:16px;margin-bottom:6px}
+.item span{color:#a0612a;font-weight:bold}
+.cart{background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;box-shadow:0 1px 3px #0003}
+.cart h2{margin:0 0 8px;font-size:18px}
+.lines{flex:1;overflow:auto}
+.line{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #ddd}
+.line .n{flex:1}
+.line button{width:28px;height:28px;border:0;border-radius:50%;background:#e3d3c2;font-size:16px;cursor:pointer}
+.tot{font-size:14px;margin-top:8px}
+.tot div{display:flex;justify-content:space-between;padding:2px 0}
+.tot .g{font-size:22px;font-weight:bold;color:#4b2e1e}
+.tot input{width:70px;text-align:center}
+.pay{display:flex;gap:6px;margin-top:8px}
+.pay button{flex:1;padding:12px;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit}
+.ok{background:#2e7d32;color:#fff}.no{background:#b3402a;color:#fff}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:5}
+.modal.show{display:flex}
+.box{background:#fff;border-radius:12px;padding:18px;width:min(560px,94vw);max-height:90vh;overflow:auto}
+.box table{width:100%;border-collapse:collapse;margin:8px 0}
+.box td,.box th{padding:5px;border-bottom:1px solid #ddd;text-align:right}
+.box input{padding:5px;font-family:inherit}
+.box button{padding:9px 14px;border:0;border-radius:8px;margin:4px 2px;cursor:pointer;font-family:inherit;font-weight:bold;background:#4b2e1e;color:#fff}
+.box button.g{background:#888}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpi div{background:#f3ece4;border-radius:8px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:20px;color:#4b2e1e}
+#print{display:none}
+@media print{
+ body>*:not(#print){display:none!important}
+ #print{display:block!important;font-size:13px;color:#000;margin:0 auto}
+ #print.r{width:72mm}
+ @page{margin:5mm}
+}
+#print h3{text-align:center;margin:4px 0}
+#print table{width:100%;border-collapse:collapse}
+#print td,#print th{padding:2px 3px;text-align:right;border-bottom:1px dashed #999}
+#print .c{text-align:center}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto;padding-bottom:70px}#fab{display:block!important}}
+#fab{display:none;position:fixed;bottom:10px;left:10px;right:10px;background:#2e7d32;color:#fff;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:bold;font-family:inherit;z-index:3}
+</style>
+</head>
+<body>
+<header>
+<h1>☕ <span id="shop">كاشير الكافيه</span></h1>
+<button onclick="openReport()">📊 تقرير اليوم</button>
+<button onclick="openMenu()">⚙️ تعديل المنيو</button>
+<button onclick="openSettings()">🧾 إعدادات الفاتورة</button>
+</header>
+<main>
+<section class="menu"><div class="cats" id="cats"></div><div class="grid" id="grid"></div></section>
+<section class="cart">
+<h2>الطلب الحالي <small id="invno"></small></h2>
+<div class="lines" id="lines"></div>
+<div class="tot">
+<div><span>المجموع</span><span id="sub">0</span></div>
+<div><span>خصم (ج.م)</span><input type="number" id="disc" value="0" min="0" oninput="render()"></div>
+<div><span>خدمة %</span><input type="number" id="svc" min="0" oninput="render()"></div>
+<div class="g"><span>الإجمالي</span><span id="total">0</span></div>
+</div>
+<div class="pay"><button class="ok" onclick="pay()">💵 دفع وطباعة</button><button class="no" onclick="clearCart()">إلغاء</button></div>
+</section>
+</main>
+
+<button id="fab" onclick="document.querySelector('.cart').scrollIntoView({behavior:'smooth'})"></button>
+<div class="modal" id="mReport"><div class="box" id="reportBox"></div></div>
+<div class="modal" id="mMenu"><div class="box" id="menuBox"></div></div>
+<div class="modal" id="mSet"><div class="box" id="setBox"></div></div>
+<div id="print"></div>
+
+<script>
+const K='cafePOS_v1';
+const defMenu=[
+{n:'إسبريسو',p:35,c:'مشروبات ساخنة'},{n:'قهوة تركي',p:30,c:'مشروبات ساخنة'},{n:'كابتشينو',p:50,c:'مشروبات ساخنة'},
+{n:'لاتيه',p:55,c:'مشروبات ساخنة'},{n:'شاي',p:20,c:'مشروبات ساخنة'},{n:'نسكافيه',p:30,c:'مشروبات ساخنة'},
+{n:'آيس لاتيه',p:60,c:'مشروبات باردة'},{n:'آيس كوفي',p:55,c:'مشروبات باردة'},{n:'عصير برتقال',p:45,c:'مشروبات باردة'},{n:'عصير ليمون نعناع',p:40,c:'مشروبات باردة'},{n:'مياه',p:10,c:'مشروبات باردة'},
+{n:'كرواسون',p:35,c:'حلويات'},{n:'براونيز',p:45,c:'حلويات'},{n:'تشيز كيك',p:65,c:'حلويات'},{n:'وافل',p:70,c:'حلويات'},
+{n:'ساندوتش جبنة',p:40,c:'سناكس'},{n:'ساندوتش دجاج',p:60,c:'سناكس'},{n:'بطاطس',p:35,c:'سناكس'}];
+let D=JSON.parse(localStorage.getItem(K)||'null')||{menu:defMenu,sales:[],seq:1,set:{shop:'اسم الكافيه',addr:'العنوان / التليفون',foot:'شكراً لزيارتكم',svc:0}};
+let cart={},cat='الكل';
+const save=()=>localStorage.setItem(K,JSON.stringify(D));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hm=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+
+function cats(){return['الكل',...new Set(D.menu.map(m=>m.c))]}
+function render(){
+ $('shop').textContent=D.set.shop;
+ $('cats').innerHTML=cats().map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';render()">${esc(c)}</button>`).join('');
+ $('grid').innerHTML=D.menu.map((m,i)=>({m,i})).filter(x=>cat=='الكل'||x.m.c==cat).map(x=>`<div class="item" onclick="add(${x.i})"><b>${esc(x.m.n)}</b><span>${x.m.p} ج</span></div>`).join('');
+ $('invno').textContent='#'+D.seq;
+ const ids=Object.keys(cart);
+ $('lines').innerHTML=ids.length?ids.map(i=>`<div class="line"><span class="n">${esc(D.menu[i].n)}<br><small>${D.menu[i].p} ج</small></span><button onclick="chg(${i},-1)">−</button><b>${cart[i]}</b><button onclick="chg(${i},1)">+</button><b style="width:55px;text-align:left">${fmt(cart[i]*D.menu[i].p)}</b></div>`).join(''):'<p style="color:#999;text-align:center">اضغط على الأصناف لإضافتها</p>';
+ const t=totals();
+ $('fab').textContent='🧾 الطلب: '+ids.reduce((a,i)=>a+cart[i],0)+' صنف - '+fmt(t.total)+' ج';$('sub').textContent=fmt(t.sub);$('total').textContent=fmt(t.total)+' ج';
+}
+function totals(){
+ let sub=0;for(const i in cart)sub+=cart[i]*D.menu[i].p;
+ const disc=Math.min(+$('disc').value||0,sub);
+ const sv=+$('svc').value||0;
+ const service=(sub-disc)*sv/100;
+ return{sub,disc,sv,service,total:sub-disc+service};
+}
+function add(i){cart[i]=(cart[i]||0)+1;render()}
+function chg(i,d){cart[i]+=d;if(cart[i]<=0)delete cart[i];render()}
+function clearCart(){cart={};$('disc').value=0;$('svc').value=D.set.svc||0;render()}
+function pay(){
+ if(!Object.keys(cart).length)return alert('الطلب فاضي');
+ const t=totals();
+ const s={no:D.seq++,t:Date.now(),d:today(),items:Object.keys(cart).map(i=>({n:D.menu[i].n,p:D.menu[i].p,q:cart[i],c:D.menu[i].c})),...t};
+ D.sales.push(s);save();
+ printInvoice(s);
+ clearCart();
+}
+function printInvoice(s){
+ const p=$('print');p.className='r';
+ p.innerHTML=`<h3>${esc(D.set.shop)}</h3><div class="c">${esc(D.set.addr)}</div>
+ <div class="c">فاتورة رقم ${s.no} - ${new Date(s.t).toLocaleString('ar-EG')}</div><hr>
+ <table><tr><th>الصنف</th><th>كمية</th><th>سعر</th><th>إجمالي</th></tr>
+ ${s.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q}</td><td>${i.p}</td><td>${fmt(i.q*i.p)}</td></tr>`).join('')}</table>
+ <table><tr><td>المجموع</td><td>${fmt(s.sub)}</td></tr>
+ ${s.disc?`<tr><td>خصم</td><td>-${fmt(s.disc)}</td></tr>`:''}
+ ${s.service?`<tr><td>خدمة ${s.sv}%</td><td>${fmt(s.service)}</td></tr>`:''}
+ <tr><td><b>الإجمالي</b></td><td><b>${fmt(s.total)} ج.م</b></td></tr></table>
+ <p class="c">${esc(D.set.foot)}</p>`;
+ setTimeout(()=>window.print(),100);
+}
+function daySales(d){return D.sales.filter(s=>s.d==d)}
+function report(d){
+ const S=daySales(d);let tot=0,disc=0,svc=0,sub=0,cnt=0;const by={},byc={};
+ S.forEach(s=>{tot+=s.total;disc+=s.disc;svc+=s.service;sub+=s.sub;s.items.forEach(i=>{by[i.n]=by[i.n]||{q:0,v:0};by[i.n].q+=i.q;by[i.n].v+=i.q*i.p;cnt+=i.q;byc[i.c]=(byc[i.c]||0)+i.q*i.p})});
+ return{S,tot,disc,svc,sub,cnt,by,byc,avg:S.length?tot/S.length:0};
+}
+function reportHTML(d,forPrint){
+ const r=report(d);
+ const rows=Object.entries(r.by).sort((a,b)=>b[1].v-a[1].v).map(([n,x])=>`<tr><td>${esc(n)}</td><td>${x.q}</td><td>${fmt(x.v)}</td></tr>`).join('');
+ const crow=Object.entries(r.byc).map(([n,v])=>`<tr><td>${esc(n)}</td><td>${fmt(v)}</td></tr>`).join('');
+ const inv=r.S.map(s=>`<tr><td>${s.no}</td><td>${hm(s.t)}</td><td>${s.items.reduce((a,i)=>a+i.q,0)}</td><td>${fmt(s.total)}</td></tr>`).join('');
+ return `<h3>${esc(D.set.shop)} - تقرير يوم ${d}</h3>
+ <div class="kpi"><div>إجمالي المبيعات<b>${fmt(r.tot)} ج</b></div><div>عدد الفواتير<b>${r.S.length}</b></div><div>متوسط الفاتورة<b>${fmt(r.avg)} ج</b></div>
+ <div>الأصناف المباعة<b>${r.cnt}</b></div><div>الخصومات<b>${fmt(r.disc)}</b></div><div>الخدمة<b>${fmt(r.svc)}</b></div></div>
+ <b>المبيعات حسب القسم</b><table>${crow||'<tr><td>لا توجد مبيعات</td></tr>'}</table>
+ <b>المبيعات حسب الصنف</b><table><tr><th>الصنف</th><th>الكمية</th><th>القيمة</th></tr>${rows}</table>
+ <b>الفواتير</b><table><tr><th>رقم</th><th>الوقت</th><th>أصناف</th><th>الإجمالي</th></tr>${inv}</table>`;
+}
+function openReport(d){
+ d=d||today();
+ $('reportBox').innerHTML=`<div>التاريخ: <input type="date" value="${d}" onchange="openReport(this.value)"></div>${reportHTML(d)}
+ <button onclick="printReport('${d}')">🖨️ طباعة التقرير</button><button onclick="csv('${d}')">⬇️ تصدير Excel</button>
+ <button class="g" onclick="$('mReport').classList.remove('show')">إغلاق</button>
+ <button class="g" onclick="resetDay('${d}')">مسح مبيعات اليوم</button>`;
+ $('mReport').classList.add('show');
+}
+function printReport(d){const p=$('print');p.className='';p.innerHTML=reportHTML(d);setTimeout(()=>window.print(),100)}
+function csv(d){
+ let c='\ufeffرقم,الوقت,الصنف,الكمية,السعر,الإجمالي\n';
+ daySales(d).forEach(s=>s.items.forEach(i=>c+=`${s.no},${hm(s.t)},${i.n},${i.q},${i.p},${i.q*i.p}\n`));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='sales-'+d+'.csv';a.click();
+}
+function resetDay(d){if(confirm('مسح كل مبيعات '+d+'؟')){D.sales=D.sales.filter(s=>s.d!=d);save();openReport(d)}}
+function openMenu(){
+ $('menuBox').innerHTML=`<h3>تعديل المنيو</h3><table><tr><th>الصنف</th><th>السعر</th><th>القسم</th><th></th></tr>
+ ${D.menu.map((m,i)=>`<tr><td><input value="${esc(m.n)}" onchange="D.menu[${i}].n=this.value"></td><td><input type="number" style="width:60px" value="${m.p}" onchange="D.menu[${i}].p=+this.value"></td><td><input value="${esc(m.c)}" style="width:110px" onchange="D.menu[${i}].c=this.value"></td><td><button class="g" onclick="D.menu.splice(${i},1);openMenu()">حذف</button></td></tr>`).join('')}</table>
+ <button onclick="D.menu.push({n:'صنف جديد',p:0,c:'مشروبات ساخنة'});openMenu()">+ صنف</button>
+ <button onclick="save();cart={};$('mMenu').classList.remove('show');render()">حفظ</button>`;
+ $('mMenu').classList.add('show');
+}
+function openSettings(){
+ $('setBox').innerHTML=`<h3>إعدادات الفاتورة</h3>
+ <p>اسم الكافيه<br><input id="s1" style="width:100%" value="${esc(D.set.shop)}"></p>
+ <p>العنوان / التليفون<br><input id="s2" style="width:100%" value="${esc(D.set.addr)}"></p>
+ <p>رسالة آخر الفاتورة<br><input id="s3" style="width:100%" value="${esc(D.set.foot)}"></p>
+ <p>نسبة الخدمة الافتراضية %<br><input id="s4" type="number" value="${D.set.svc||0}"></p>
+ <button onclick="D.set={shop:s1.value,addr:s2.value,foot:s3.value,svc:+s4.value};save();clearCart();$('mSet').classList.remove('show')">حفظ</button>`;
+ $('mSet').classList.add('show');
+}
+$('svc').value=D.set.svc||0;
+render();
+</script>
+</body>
+</html>
