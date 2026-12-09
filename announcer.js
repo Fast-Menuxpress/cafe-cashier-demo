@@ -12,7 +12,7 @@
   'use strict';
 
   var VOICE = 'ar-eg-concierge-4';
-  var PROXY = '';            /* ← رابط الـ Worker بكرة (فاضي = التوليد مقفول) */
+  var PROXY = 'https://mounadi-tts.mohamednnaser54.workers.dev';            /* ← رابط الـ Worker بكرة (فاضي = التوليد مقفول) */
 
   var bank = new Map();      /* key → clip (مطابقة كاملة) */
   var keys = [];             /* [{key, clip}] مرتبة بالأطول، للبحث داخل الجملة */
