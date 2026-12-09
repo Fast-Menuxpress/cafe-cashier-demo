@@ -58,8 +58,31 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 #print table{width:100%;border-collapse:collapse}
 #print td,#print th{padding:2px 3px;text-align:right;border-bottom:1px dashed #999}
 #print .c{text-align:center}
-@media(max-width:800px){main{grid-template-columns:1fr;height:auto;padding-bottom:70px}#fab{display:block!important}}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto;padding-bottom:230px}#fab{display:block!important}}
 #fab{display:none;position:fixed;bottom:10px;left:10px;right:10px;background:#2e7d32;color:#fff;border:0;border-radius:12px;padding:14px;font-size:18px;font-weight:bold;font-family:inherit;z-index:3}
+
+/* ===== المنادي (نداء الأسماء) ===== */
+#callCard{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-16px);background:#4b2e1e;color:#fff;padding:12px 22px;border-radius:16px;box-shadow:0 10px 30px #0005;z-index:6;text-align:center;opacity:0;pointer-events:none;transition:.25s;max-width:94vw}
+#callCard.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#callCard .ccNo{font-size:13px;color:#c8955a;font-weight:bold}
+#callCard .ccName{font-size:30px;font-weight:bold;line-height:1.25}
+#callCard .ccNote{font-size:12px;color:#e8d9c8;margin-top:4px}
+#readyPanel{position:fixed;right:12px;bottom:12px;left:auto;width:min(340px,calc(100vw - 24px));background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;z-index:4;overflow:hidden;display:none}
+#readyPanel.show{display:block}
+#readyPanel .rpHead{background:#4b2e1e;color:#fff;padding:8px 12px;font-size:15px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+#readyPanel .rpHead span.c{color:#c8955a}
+#rpList{max-height:38vh;overflow:auto;padding:6px}
+.rItem{display:flex;align-items:center;gap:6px;padding:8px;border-radius:10px;margin-bottom:6px;background:#f7f2ec}
+.rItem.called{opacity:.55}
+.rItem .rno{font-weight:bold;font-size:15px;color:#4b2e1e;min-width:46px}
+.rItem .rnm{flex:1;font-size:16px}
+.rItem button{border:0;border-radius:8px;padding:9px 11px;font-family:inherit;font-weight:bold;cursor:pointer}
+.rItem .rSay{background:#2e7d32;color:#fff;font-size:15px}
+.rItem .rDone{background:#e3d3c2;color:#2b1d14}
+.nameRow{display:flex;gap:6px;align-items:center;margin-top:8px}
+.nameRow label{font-size:13px;font-weight:bold;color:#4b2e1e;white-space:nowrap}
+.nameRow input{flex:1;padding:8px;border:1px solid #d8c9b8;border-radius:8px;font-family:inherit;font-size:15px;background:#fff}
+@media(max-width:800px){#readyPanel{bottom:74px}}
 </style>
 </head>
 <body>
@@ -69,6 +92,11 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 <button onclick="openMenu()">⚙️ تعديل المنيو</button>
 <button onclick="openSettings()">🧾 إعدادات الفاتورة</button>
 </header>
+<div id="callCard" aria-live="polite"></div>
+<aside id="readyPanel">
+<div class="rpHead"><span>🔔 الطلبات الجاهزة <span class="c" id="rpCount"></span></span></div>
+<div id="rpList"></div>
+</aside>
 <main>
 <section class="menu"><div class="cats" id="cats"></div><div class="grid" id="grid"></div></section>
 <section class="cart">
@@ -80,6 +108,8 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 <div><span>خدمة %</span><input type="number" id="svc" min="0" oninput="render()"></div>
 <div class="g"><span>الإجمالي</span><span id="total">0</span></div>
 </div>
+<div class="nameRow"><label for="cname">اسم الزبون</label><input id="cname" list="bankNames" placeholder="مثال: أحمد" autocomplete="off" maxlength="24"></div>
+<datalist id="bankNames"></datalist>
 <div class="pay"><button class="ok" onclick="pay()">💵 دفع وطباعة</button><button class="no" onclick="clearCart()">إلغاء</button></div>
 </section>
 </main>
@@ -90,6 +120,9 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 <div class="modal" id="mSet"><div class="box" id="setBox"></div></div>
 <div id="print"></div>
 
+<script src="bank-1.js"></script>
+<script src="bank-2.js"></script>
+<script src="announcer.js"></script>
 <script>
 const K='cafePOS_v1';
 const defMenu=[
@@ -99,6 +132,7 @@ const defMenu=[
 {n:'كرواسون',p:35,c:'حلويات'},{n:'براونيز',p:45,c:'حلويات'},{n:'تشيز كيك',p:65,c:'حلويات'},{n:'وافل',p:70,c:'حلويات'},
 {n:'ساندوتش جبنة',p:40,c:'سناكس'},{n:'ساندوتش دجاج',p:60,c:'سناكس'},{n:'بطاطس',p:35,c:'سناكس'}];
 let D=JSON.parse(localStorage.getItem(K)||'null')||{menu:defMenu,sales:[],seq:1,set:{shop:'اسم الكافيه',addr:'العنوان / التليفون',foot:'شكراً لزيارتكم',svc:0}};
+D.ready=D.ready||[];
 let cart={},cat='الكل';
 const save=()=>localStorage.setItem(K,JSON.stringify(D));
 const $=id=>document.getElementById(id);
@@ -131,10 +165,61 @@ function clearCart(){cart={};$('disc').value=0;$('svc').value=D.set.svc||0;rende
 function pay(){
  if(!Object.keys(cart).length)return alert('الطلب فاضي');
  const t=totals();
- const s={no:D.seq++,t:Date.now(),d:today(),items:Object.keys(cart).map(i=>({n:D.menu[i].n,p:D.menu[i].p,q:cart[i],c:D.menu[i].c})),...t};
- D.sales.push(s);save();
+ const name=($('cname').value||'').trim().slice(0,24);
+ const s={no:D.seq++,t:Date.now(),d:today(),name,items:Object.keys(cart).map(i=>({n:D.menu[i].n,p:D.menu[i].p,q:cart[i],c:D.menu[i].c})),...t};
+ D.sales.push(s);
+ D.ready=D.ready||[];
+ D.ready.unshift({no:s.no,name,t:s.t});
+ D.ready=D.ready.slice(0,12);
+ save();
  printInvoice(s);
+ $('cname').value='';
  clearCart();
+ renderReady();
+}
+
+/* ===================== المنادي: الطلبات الجاهزة والنداء ===================== */
+let callTimer=null;
+const arNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+
+function renderReady(){
+ const L=$('rpList'), P=$('readyPanel'), r=D.ready||[];
+ $('rpCount').textContent=r.length?('('+r.length+')'):'';
+ P.classList.toggle('show',r.length>0);
+ L.innerHTML=r.map(o=>`<div class="rItem${o.called?' called':''}">
+  <span class="rno">#${arNum(o.no)}</span>
+  <span class="rnm">${o.name?esc(o.name):'<span style="color:#999">بدون اسم</span>'}</span>
+  <button class="rSay" onclick="callOrder(${o.no})">🔔 نادي</button>
+  <button class="rDone" onclick="doneOrder(${o.no})">خلص</button></div>`).join('');
+}
+function doneOrder(no){
+ D.ready=(D.ready||[]).filter(o=>o.no!==no);
+ save();renderReady();
+}
+function showCall(o,note){
+ const c=$('callCard');
+ c.innerHTML='<div class="ccNo">طلب رقم '+arNum(o.no)+'</div><div class="ccName">'+esc(o.name||'جاهز')+'</div>'+(note?'<div class="ccNote">'+esc(note)+'</div>':'');
+ c.classList.add('show');
+ clearTimeout(callTimer);
+ callTimer=setTimeout(()=>c.classList.remove('show'),note?6000:4000);
+}
+function callOrder(no){
+ const o=(D.ready||[]).find(x=>x.no===no);
+ if(!o)return;
+ o.called=true;save();renderReady();
+ showCall(o,'');
+ const phrase='طلب رقم '+o.no+' جاهز'+(o.name?' يا '+o.name:'');
+ if(!window.Announcer)return;
+ Announcer.say(phrase).then(r=>{
+  if(r.ok)return;
+  if(r.reason==='miss')showCall(o,'الصوت للاسم ده لسه مش جاهز، هيتولّد بكرة');
+  else if(r.reason==='playback')showCall(o,'اضغط «نادي» تاني عشان الصوت يشتغل');
+  else if(r.reason!=='aborted')showCall(o,'مفيش صوت دلوقتي');
+ });
+}
+function fillNames(){
+ const names=(window.Announcer?Announcer.list:[]).filter(c=>c.kind&&c.kind.indexOf('name')===0).map(c=>c.text);
+ $('bankNames').innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join('');
 }
 function printInvoice(s){
  const p=$('print');p.className='r';
@@ -200,6 +285,8 @@ function openSettings(){
 }
 $('svc').value=D.set.svc||0;
 render();
+renderReady();
+fillNames();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body>
