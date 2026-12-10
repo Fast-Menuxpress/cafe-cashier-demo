@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b2f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>كافيه زوما — اطلب من هنا</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#0d2f24;color:#12211c;min-height:100vh;font-size:18px}
+header{background:#123b2f;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0004}
+header h1{font-size:22px;margin:0;flex:1}
+header small{font-size:13px;opacity:.8;font-weight:normal}
+.pill{font-size:12px;font-weight:bold;padding:7px 11px;border-radius:999px;background:#1d5a45;color:#c9e7d9;white-space:nowrap}
+.pill.bad{background:#5a4410;color:#f4dca4}
+main{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 3px 14px #0003}
+h2{font-size:17px;margin:0 0 10px;color:#3c5a4f;display:flex;align-items:center;gap:8px}
+h2 span{font-weight:normal;font-size:13px;color:#8fa49b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{background:#f4f8f5;border:1px solid #d7e5df;border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.item:active{transform:scale(.97);background:#e6efe9}
+.item b{font-size:18px}
+.item span{color:#a0612a;font-weight:bold;font-size:16px}
+.line{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid #eef2f0}
+.line .n{flex:1;font-weight:bold}
+.line button{width:44px;height:44px;border:0;border-radius:12px;background:#e6efe9;color:#123b2f;font-size:20px;font-weight:bold;cursor:pointer}
+.line b{min-width:32px;text-align:center}
+.line .v{width:80px;text-align:left;color:#a0612a;font-weight:bold}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:bold;margin-top:12px;color:#123b2f}
+#name{width:100%;font-family:inherit;font-size:22px;padding:14px;border:2px solid #cfdcd6;border-radius:14px;background:#fbfdfc}
+#name:focus{outline:none;border-color:#2f7d63;background:#fff}
+.btn{width:100%;margin-top:12px;padding:20px;border:0;border-radius:16px;background:#1f7a4d;color:#fff;font-family:inherit;font-size:24px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #14563a}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.55;box-shadow:none}
+.btn.ghost{background:#e6efe9;color:#123b2f;box-shadow:0 4px 0 #c9d8d1;font-size:19px}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px}
+.mic.on{background:#b3402a;box-shadow:0 4px 0 #7d2a1c}
+.hint{font-size:13px;color:#6b8579;margin-top:10px;line-height:1.7;text-align:center}
+#heard{font-size:15px;color:#123b2f;background:#eef7f1;border:1px solid #b9d2c6;border-radius:12px;padding:10px;margin-top:10px;display:none}
+/* شاشة التأكيد */
+#done{position:fixed;inset:0;background:linear-gradient(180deg,#0d2f24,#1f7a4d);color:#fff;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
+#done.show{display:flex}
+#done .big{font-size:clamp(56px,16vw,140px);font-weight:bold;line-height:1;letter-spacing:2px}
+#done .lbl{font-size:20px;opacity:.85;margin-bottom:6px}
+#done .who{font-size:clamp(26px,7vw,44px);font-weight:bold;margin-top:14px}
+#done .msg{font-size:clamp(18px,4.6vw,26px);line-height:1.8;margin-top:22px;max-width:640px;background:#ffffff1a;border-radius:18px;padding:18px}
+#done button{margin-top:26px;padding:18px 34px;border:0;border-radius:16px;background:#fff;color:#123b2f;font-family:inherit;font-size:20px;font-weight:bold;cursor:pointer}
+.empty{text-align:center;color:#8fa49b;font-size:15px;padding:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>☕ كافيه زوما <small>اطلب من هنا</small></h1>
+<div class="pill" id="pill">جاهز</div>
+</header>
+<main>
+<section class="card">
+<h2>اطلب من المنيو <span>اضغط الصنف، أو اتكلم</span></h2>
+<div class="grid" id="grid"></div>
+<button class="btn ghost mic" id="micBtn" type="button">🎤 اتكلم واطلب</button>
+<div id="heard"></div>
+<div class="hint" id="micHint">الكلام محتاج نت. اللمس شغال من غير نت.</div>
+</section>
+<section class="card">
+<h2>طلبك <span id="cnt"></span></h2>
+<div id="lines"><div class="empty">لسه مفيش أصناف — اضغط على صنف فوق</div></div>
+<div class="total"><span>الإجمالي</span><span id="total">0 ج</span></div>
+</section>
+<section class="card">
+<h2>اسمك إيه؟ <span>المنادي هينادي بيه</span></h2>
+<input id="name" placeholder="اكتب اسمك" autocomplete="off" maxlength="24">
+<button class="btn" id="okBtn" type="button">أكد الطلب</button>
+<div class="hint">بعد التأكيد هتقولك رقم طلبك وتوجّهك للكاشير.</div>
+</section>
+</main>
+<div id="done">
+<div class="lbl">طلب رقم</div>
+<div class="big" id="dNo">٦٥</div>
+<div class="who" id="dName">—</div>
+<div class="msg" id="dMsg">توجّه للكاشير، ادفع المقابل، ثم انتظر لحين الانتهاء.</div>
+<button id="againBtn" type="button">طلب جديد</button>
+</div>
+<script>
+"use strict";
+const KEY='cafePOS_v1', KIOSK='zoma_kiosk_v1';
+const DEF=[{n:'إسبريسو',p:35,c:'مشروبات ساخنة'},{n:'قهوة تركي',p:30,c:'مشروبات ساخنة'},{n:'كابتشينو',p:50,c:'مشروبات ساخنة'},
+{n:'لاتيه',p:55,c:'مشروبات ساخنة'},{n:'شاي',p:20,c:'مشروبات ساخنة'},{n:'نسكافيه',p:30,c:'مشروبات ساخنة'},
+{n:'آيس لاتيه',p:60,c:'مشروبات باردة'},{n:'آيس كوفي',p:55,c:'مشروبات باردة'},{n:'عصير برتقال',p:45,c:'مشروبات باردة'},
+{n:'عصير ليمون نعناع',p:40,c:'مشروبات باردة'},{n:'مياه',p:10,c:'مشروبات باردة'},
+{n:'كرواسون',p:35,c:'حلويات'},{n:'براونيز',p:45,c:'حلويات'},{n:'تشيز كيك',p:65,c:'حلويات'},{n:'وافل',p:70,c:'حلويات'},
+{n:'ساندوتش جبنة',p:40,c:'سناكس'},{n:'ساندوتش دجاج',p:60,c:'سناكس'},{n:'بطاطس',p:35,c:'سناكس'}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
+let MENU=DEF, cart={}, bc=null;
+try{ bc=new BroadcastChannel('zoma-pos'); }catch(e){ bc=null; }
+
+function readPOS(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+function loadMenu(){
+ const d=readPOS();
+ MENU=(d&&Array.isArray(d.menu)&&d.menu.length)?d.menu:DEF;
+ renderMenu();
+}
+function renderMenu(){
+ $('grid').innerHTML=MENU.map((m,i)=>`<div class="item" data-i="${i}"><b>${esc(m.n)}</b><span>${m.p} ج</span></div>`).join('');
+ $('grid').querySelectorAll('.item').forEach(el=>el.addEventListener('click',()=>add(+el.dataset.i)));
+}
+function add(i){ cart[i]=(cart[i]||0)+1; renderCart(); }
+function chg(i,d){ cart[i]=(cart[i]||0)+d; if(cart[i]<=0) delete cart[i]; renderCart(); }
+function renderCart(){
+ const ids=Object.keys(cart);
+ $('cnt').textContent=ids.length?('('+ids.reduce((a,i)=>a+cart[i],0)+' صنف)'):'';
+ $('lines').innerHTML=ids.length?ids.map(i=>{const m=MENU[i];return `<div class="line"><span class="n">${esc(m.n)}</span>
+  <button data-i="${i}" data-d="-1">−</button><b>${cart[i]}</b><button data-i="${i}" data-d="1">+</button>
+  <span class="v">${fmt(cart[i]*m.p)} ج</span></div>`}).join(''):'<div class="empty">لسه مفيش أصناف — اضغط على صنف فوق</div>';
+ $('lines').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>chg(+b.dataset.i,+b.dataset.d)));
+ const t=ids.reduce((a,i)=>a+cart[i]*MENU[i].p,0);
+ $('total').textContent=fmt(t)+' ج';
+ $('okBtn').disabled=!ids.length;
+}
+
+/* ---------- الكلام ---------- */
+function norm(s){
+ return String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase();
+}
+function speak(text){
+ try{
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-EG'; u.rate=.95;
+  const vs=speechSynthesis.getVoices()||[];
+  const ar=vs.find(v=>/ar[-_]?EG/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang));
+  if(ar) u.voice=ar;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+ }catch(e){}
+}
+let rec=null, listening=false;
+function micSupported(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+function startMic(){
+ if(!micSupported()){ $('micHint').textContent='المتصفح ده مش بيدعم الكلام. استخدم اللمس.'; return; }
+ if(listening){ try{rec.stop()}catch(e){} return; }
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ rec=new SR(); rec.lang='ar-EG'; rec.interimResults=false; rec.maxAlternatives=1;
+ listening=true; $('micBtn').classList.add('on'); $('micBtn').textContent='🎙️ بسمعك…';
+ rec.onresult=e=>{
+  const t=(e.results&&e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'';
+  handleSpeech(t);
+ };
+ rec.onerror=e=>{
+  listening=false; $('micBtn').classList.remove('on'); $('micBtn').textContent='🎤 اتكلم واطلب';
+  $('micHint').textContent=(e&&e.error==='not-allowed')?'محتاج إذن المايك من المتصفح.':'الكلام مش شغال دلوقتي — استخدم اللمس. (محتاج نت)';
+ };
+ rec.onend=()=>{ listening=false; $('micBtn').classList.remove('on'); $('micBtn').textContent='🎤 اتكلم واطلب'; };
+ try{ rec.start(); }catch(e){ listening=false; $('micBtn').classList.remove('on'); $('micBtn').textContent='🎤 اتكلم واطلب'; }
+}
+function handleSpeech(text){
+ const t=String(text||'').trim();
+ $('heard').style.display='block';
+ $('heard').textContent='سمعت: «'+t+'»';
+ const nt=' '+norm(t)+' ';
+ const found=[];
+ MENU.forEach((m,i)=>{
+  const k=norm(m.n);
+  if(k&&nt.indexOf(' '+k+' ')>=0) found.push(i);
+ });
+ if(!found.length){
+  $('micHint').textContent='مفهمتش صنف من الكلام. جرّب: «عايز كابتشينو» أو استخدم اللمس.';
+  return;
+ }
+ found.forEach(i=>add(i));
+ $('micHint').textContent='زوّدت: '+found.map(i=>MENU[i].n).join('، ');
+ speak('تمام، '+found.map(i=>MENU[i].n).join(' و '));
+}
+
+/* ---------- تأكيد الطلب ---------- */
+function nextNumber(){
+ /* رقم الطلب: نأخد أعلى رقم من الكاشير ومن الطلبات اللي لسه واقفة على الشاشة،
+    من غير ما نكتب في ملف الكاشير (عشان ما نضيعش فواتير اتسجلت في نفس اللحظة) */
+ const d=readPOS()||{};
+ let no=+(d.seq||1);
+ let list=[];
+ try{ list=JSON.parse(localStorage.getItem(KIOSK)||'[]'); }catch(e){ list=[]; }
+ (list||[]).forEach(o=>{ if(o&&typeof o.no==='number'&&o.no>=no) no=o.no+1; });
+ return no;
+}
+function confirmOrder(){
+ const ids=Object.keys(cart);
+ if(!ids.length) return;
+ const name=($('name').value||'').trim().slice(0,24);
+ const no=nextNumber();
+ const items=ids.map(i=>({n:MENU[i].n,p:MENU[i].p,q:cart[i],c:MENU[i].c}));
+ const total=items.reduce((a,x)=>a+x.p*x.q,0);
+ const order={no,t:Date.now(),name,items,total,src:'kiosk'};
+ let list=[];
+ try{ list=JSON.parse(localStorage.getItem(KIOSK)||'[]'); }catch(e){ list=[]; }
+ list=list.filter(o=>o&&o.no!==no); list.unshift(order);
+ try{ localStorage.setItem(KIOSK,JSON.stringify(list.slice(0,30))); }catch(e){}
+ if(bc){ try{ bc.postMessage({type:'new-order',order}); }catch(e){} }
+ showDone(order);
+}
+function showDone(o){
+ $('dNo').textContent=arNum(o.no);
+ $('dName').textContent=o.name||'من غير اسم';
+ $('dMsg').textContent='توجّه للكاشير، ادفع المقابل، ثم انتظر لحين الانتهاء.';
+ $('done').classList.add('show');
+ const who=o.name?('، يا '+o.name):'';
+ speak('رقم طلبك '+o.no+who+'. توجّه للكاشير، ادفع المقابل، ثم انتظر لحين الانتهاء.');
+ cart={}; $('name').value=''; renderCart();
+}
+$('micBtn').addEventListener('click',startMic);
+$('okBtn').addEventListener('click',confirmOrder);
+$('againBtn').addEventListener('click',()=>{ $('done').classList.remove('show'); loadMenu(); $('name').focus(); });
+if(window.speechSynthesis) speechSynthesis.onvoiceschanged=()=>{};
+loadMenu(); renderCart();
+$('pill').textContent = micSupported() ? 'جاهز — لمس أو كلام' : 'جاهز — لمس';
+if(!micSupported()){ $('pill').classList.add('bad'); }
+$('name').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); confirmOrder(); } });
+</script>
+</body>
+</html>
