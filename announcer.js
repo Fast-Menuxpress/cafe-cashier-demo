@@ -138,8 +138,7 @@
     /* 3) التوليد المباشر بكرة — بيتغيّر هنا وبس */
     if (PROXY) {
       try {
-        var res = await fetch(PROXY, {method:'POST', headers:{'Content-Type':'application/json','X-Mounadi-Key':'b4869322b81434c4f9243a8183906bd8'}, body: JSON.stringify({t: clean})});
-        if (res.ok) {
+        var res = await fetch(PROXY, {method:'POST', headers:{'Content-Type':'application/json','X-Mounadi-Key':'b4869322b81434c4f9243a8183906bd8'}, body: JSON.stringify({t: clean})}).catch(() => ({ok:false, status:0}));        if (res.ok) {
           var blob = await res.blob();
           var url = URL.createObjectURL(blob);
           var tmp = { file: url };
@@ -148,10 +147,8 @@
           return { ok: true, source: 'live', text: clean };
         }
         if (res.status === 429) return { ok: false, reason: 'quota', text: clean };
-        return { ok: false, reason: 'proxy', text: clean, status: res.status };
-      } catch (e) {
-        return { ok: false, reason: 'offline', text: clean };
-      }
+        return { ok: false, reason: (res.status === 0 ? 'offline' : 'proxy'), text: clean, status: res.status };      } catch (e) {
+        return { ok: false, reason: 'playback', text: clean };      }
     }
 
     return { ok: false, reason: 'miss', text: clean };
