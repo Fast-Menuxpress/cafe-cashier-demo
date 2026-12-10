@@ -94,7 +94,7 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 .autoSw input:checked + .autoTrack .autoKnob{inset-inline-start:25px}
 .autoHint{font-size:13px;color:#6b5b45;line-height:1.7;margin-top:8px}
 /* لوحة طلبات شاشة العميل */
-#kioskPanel{position:fixed;left:12px;bottom:12px;right:auto;width:min(360px,calc(100vw - 24px));background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;z-index:4;overflow:hidden;display:none}
+#kioskPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;right:auto;width:min(420px,calc(100vw - 24px));background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;z-index:4;overflow:hidden;display:none}
 #kioskPanel.show{display:block}
 #kioskPanel .kpHead{background:#1f5c46;color:#fff;padding:8px 12px;font-size:15px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
 #kioskPanel .kpHead span.c{color:#9fd3b3}
