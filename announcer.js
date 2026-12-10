@@ -138,7 +138,7 @@
     /* 3) التوليد المباشر بكرة — بيتغيّر هنا وبس */
     if (PROXY) {
       try {
-        var res = await fetch(PROXY + '?t=' + encodeURIComponent(clean));
+        var res = await fetch(PROXY, {method:'POST', headers:{'Content-Type':'application/json','X-Mounadi-Key':'b4869322b81434c4f9243a8183906bd8'}, body: JSON.stringify({t: clean})});
         if (res.ok) {
           var blob = await res.blob();
           var url = URL.createObjectURL(blob);
