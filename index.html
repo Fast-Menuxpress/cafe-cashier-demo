@@ -83,6 +83,16 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 .nameRow label{font-size:13px;font-weight:bold;color:#4b2e1e;white-space:nowrap}
 .nameRow input{flex:1;padding:8px;border:1px solid #d8c9b8;border-radius:8px;font-family:inherit;font-size:15px;background:#fff}
 @media(max-width:800px){#readyPanel{bottom:74px}}
+
+/* مفتاح النداء الأوتوماتيك */
+.autoBox{background:#f6f1e7;border:1px solid #e2d7c3;border-radius:12px;padding:12px;margin:12px 0}
+.autoSw{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:bold;font-size:16px;color:#3a2a12;user-select:none}
+.autoSw input{position:absolute;opacity:0;width:0;height:0}
+.autoTrack{width:52px;height:30px;border-radius:999px;background:#c9bfae;position:relative;flex:0 0 auto;transition:background .18s}
+.autoKnob{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:inset-inline-start .18s}
+.autoSw input:checked + .autoTrack{background:#1f7a4d}
+.autoSw input:checked + .autoTrack .autoKnob{inset-inline-start:25px}
+.autoHint{font-size:13px;color:#6b5b45;line-height:1.7;margin-top:8px}
 </style>
 </head>
 <body>
@@ -171,6 +181,7 @@ function pay(){
  D.ready.unshift({no:s.no,name,t:s.t});
  D.ready=D.ready.slice(0,12);
  save();
+ if(D.set&&D.set.auto)autoCall(s.no);
  printInvoice(s);
  $('cname').value='';
  clearCart();
@@ -201,6 +212,21 @@ function showCall(o,note){
  c.classList.add('show');
  clearTimeout(callTimer);
  callTimer=setTimeout(()=>c.classList.remove('show'),note?6000:4000);
+}
+/* النداء الأوتوماتيك: نفس النداء اليدوي بالظبط، من غير أي لمسة */
+function autoCall(no){
+ const o=(D.ready||[]).find(x=>x.no===no);
+ if(!o)return;
+ o.called=true;save();renderReady();
+ showCall(o,'');
+ if(!window.Announcer)return;
+ if(!o.name)return;                     /* من غير اسم مفيش صوت، الكارت بس */
+ Announcer.announce({no:o.no,name:o.name,suffix:(D.set&&D.set.suffix)||'sx03'}).then(r=>{
+  if(r&&r.ok)return;
+  if(r.reason==='miss-name')showCall(o,'الصوت للاسم ده لسه مش في البنك');
+  else if(r.reason==='playback')showCall(o,'اضغط «نادي» عشان الصوت يشتغل');
+  else if(r.reason!=='aborted')showCall(o,'مفيش صوت دلوقتي');
+ });
 }
 function callOrder(no){
  const o=(D.ready||[]).find(x=>x.no===no);
@@ -279,7 +305,11 @@ function openSettings(){
  <p>العنوان / التليفون<br><input id="s2" style="width:100%" value="${esc(D.set.addr)}"></p>
  <p>رسالة آخر الفاتورة<br><input id="s3" style="width:100%" value="${esc(D.set.foot)}"></p>
  <p>نسبة الخدمة الافتراضية %<br><input id="s4" type="number" value="${D.set.svc||0}"></p>
- <button onclick="D.set={shop:s1.value,addr:s2.value,foot:s3.value,svc:+s4.value};save();clearCart();$('mSet').classList.remove('show')">حفظ</button>`;
+ <div class="autoBox">
+  <label class="autoSw"><input id="sAuto" type="checkbox"${D.set.auto?' checked':''} onchange="D.set.auto=this.checked;save();"><span class="autoTrack"><span class="autoKnob"></span></span><span class="autoTxt">نادي أوتوماتيك لما الطلب يخلص</span></label>
+  <div class="autoHint">لما يكون شغال: أول ما تدوس «دفع وطباعة» المنادي ينطق لوحده «طلب رقم … جاهز يا …» بالاسم. ولما تقفله مفيش صوت خالص غير لما تدوس 🔔 نادي.</div>
+ </div>
+ <button onclick="D.set={shop:s1.value,addr:s2.value,foot:s3.value,svc:+s4.value,auto:!!(document.getElementById('sAuto')||{}).checked};save();clearCart();$('mSet').classList.remove('show')">حفظ</button>`;
  $('mSet').classList.add('show');
 }
 $('svc').value=D.set.svc||0;
