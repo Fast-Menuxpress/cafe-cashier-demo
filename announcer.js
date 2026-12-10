@@ -11,6 +11,7 @@
   'use strict';
 
   var PROXY = '';                     /* ← رابط الـ Worker بكرة (فاضي = مقفول) */
+  var BASE = global.MOUNADI_BANK_BASE || 'bank/';   /* مكان أجزاء البنك */
 
   var ready = false, clips = [], parts = [];
   var byId = new Map(), byText = new Map(), names = [];
@@ -68,7 +69,7 @@
     if (partLoading[name]) return partLoading[name];
     partLoading[name] = new Promise(function (res, rej) {
       var s = document.createElement('script');
-      s.src = 'bank/' + name + '.js';
+      s.src = BASE + name + '.js';
       s.async = true;
       s.onload = function () { partLoaded[name] = true; delete partLoading[name]; res(); };
       s.onerror = function () { delete partLoading[name]; rej(new Error('part ' + name)); };
@@ -282,6 +283,8 @@
     get ready() { return ready; },
     get count() { return clips.length; },
     get names() { return names; },
+    get list() { return clips; },
+    get base() { return BASE; },
     get volume() { return volume; },
     set volume(v) { volume = Math.min(1, Math.max(0, +v || 0)); if (gain) gain.gain.value = volume; }
   };
