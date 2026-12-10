@@ -120,8 +120,7 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 <div class="modal" id="mSet"><div class="box" id="setBox"></div></div>
 <div id="print"></div>
 
-<script src="bank-1.js"></script>
-<script src="bank-2.js"></script>
+<script src="bank/idx.js"></script>
 <script src="announcer.js"></script>
 <script>
 const K='cafePOS_v1';
@@ -210,15 +209,15 @@ function callOrder(no){
  showCall(o,'');
  const phrase='طلب رقم '+o.no+' جاهز'+(o.name?' يا '+o.name:'');
  if(!window.Announcer)return;
- Announcer.say(phrase).then(r=>{
+ Announcer.announce({no:o.no,name:o.name,suffix:(D.set&&D.set.suffix)||'sx03'}).then(r=>{
   if(r.ok)return;
-  if(r.reason==='miss')showCall(o,'الصوت للاسم ده لسه مش جاهز، هيتولّد بكرة');
+  if(r.reason==='miss-name')showCall(o,'الصوت للاسم ده لسه مش في البنك، هيتولّد بكرة');
   else if(r.reason==='playback')showCall(o,'اضغط «نادي» تاني عشان الصوت يشتغل');
   else if(r.reason!=='aborted')showCall(o,'مفيش صوت دلوقتي');
  });
 }
 function fillNames(){
- const names=(window.Announcer?Announcer.list:[]).filter(c=>c.kind&&c.kind.indexOf('name')===0).map(c=>c.text);
+ const names=(window.Announcer?Announcer.names:[]).map(c=>c.text);
  $('bankNames').innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join('');
 }
 function printInvoice(s){
