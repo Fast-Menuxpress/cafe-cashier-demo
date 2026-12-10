@@ -1,4 +1,4 @@
-<!-- kiosk-panel v2 centered -->
+<!-- kiosk-panel v3 mobile-collapse -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -97,7 +97,8 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 /* لوحة طلبات شاشة العميل */
 #kioskPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;right:auto;width:min(420px,calc(100vw - 24px));background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;z-index:4;overflow:hidden;display:none}
 #kioskPanel.show{display:block}
-#kioskPanel .kpHead{background:#1f5c46;color:#fff;padding:8px 12px;font-size:15px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+#kioskPanel .kpHead{background:#1f5c46;color:#fff;padding:8px 12px;font-size:15px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+#kioskPanel.min #kpList{display:none}
 #kioskPanel .kpHead span.c{color:#9fd3b3}
 #kpList{max-height:42vh;overflow:auto;padding:6px}
 .kItem{padding:9px 6px;border-bottom:1px solid #eef2f0}
@@ -111,7 +112,7 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 .kItem .kbtns button{flex:1;border:0;border-radius:9px;padding:9px 6px;font-family:inherit;font-size:14px;font-weight:bold;cursor:pointer}
 .kItem .kPay{background:#1f7a4d;color:#fff}
 .kItem .kNo{background:#f0e6e2;color:#8a3a26}
-@media(max-width:800px){#kioskPanel{bottom:74px}}
+@media(max-width:800px){#kioskPanel{bottom:74px;max-height:56vh}}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 </header>
 <div id="callCard" aria-live="polite"></div>
 <aside id="kioskPanel">
-<div class="kpHead"><span>📱 طلبات شاشة العميل <span class="c" id="kpCount"></span></span></div>
+<div class="kpHead" onclick="kioskToggle()"><span>📱 طلبات شاشة العميل <span class="c" id="kpCount"></span></span><span id="kpArrow">▾</span></div>
 <div id="kpList"></div>
 </aside>
 <aside id="readyPanel">
@@ -230,6 +231,7 @@ function renderKiosk(){
   <div class="kbtns"><button class="kPay" onclick="kioskPay(${o.no})">💵 ادفع</button><button class="kNo" onclick="kioskCancel(${o.no})">إلغاء</button></div>
  </div>`).join('');
 }
+function kioskToggle(){ const P=$('kioskPanel'); if(!P)return; P.classList.toggle('min'); const a=$('kpArrow'); if(a)a.textContent=P.classList.contains('min')?'▴':'▾'; }
 function kioskCancel(no){ kioskWrite(kioskList().filter(o=>o.no!==no)); renderKiosk(); }
 function kioskPay(no){
  const o=kioskList().find(x=>x.no===no); if(!o)return;
@@ -249,7 +251,7 @@ function kioskPay(no){
 window.addEventListener('storage',e=>{ if(!e.key||e.key===KIOSK_KEY)renderKiosk(); });
 try{ const _bc=new BroadcastChannel('zoma-pos'); _bc.onmessage=()=>renderKiosk(); }catch(e){}
 setInterval(renderKiosk,3000);
-setTimeout(renderKiosk,0);
+setTimeout(()=>{ if(innerWidth<=800){ const P=$('kioskPanel'); if(P){P.classList.add('min'); const a=$('kpArrow'); if(a)a.textContent='▴';} } renderKiosk(); },0);
 
 /* ===================== المنادي: الطلبات الجاهزة والنداء ===================== */
 let callTimer=null;
