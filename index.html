@@ -93,6 +93,24 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 .autoSw input:checked + .autoTrack{background:#1f7a4d}
 .autoSw input:checked + .autoTrack .autoKnob{inset-inline-start:25px}
 .autoHint{font-size:13px;color:#6b5b45;line-height:1.7;margin-top:8px}
+/* لوحة طلبات شاشة العميل */
+#kioskPanel{position:fixed;left:12px;bottom:12px;right:auto;width:min(360px,calc(100vw - 24px));background:#fff;border-radius:14px;box-shadow:0 6px 24px #0003;z-index:4;overflow:hidden;display:none}
+#kioskPanel.show{display:block}
+#kioskPanel .kpHead{background:#1f5c46;color:#fff;padding:8px 12px;font-size:15px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+#kioskPanel .kpHead span.c{color:#9fd3b3}
+#kpList{max-height:42vh;overflow:auto;padding:6px}
+.kItem{padding:9px 6px;border-bottom:1px solid #eef2f0}
+.kItem:last-child{border-bottom:0}
+.kItem .kTop{display:flex;align-items:center;gap:8px}
+.kItem .kno{font-size:13px;font-weight:bold;color:#8a6400;background:#fff4d6;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.kItem .knm{flex:1;font-weight:bold;color:#12211c;word-break:break-word}
+.kItem .ktot{font-size:13px;font-weight:bold;color:#a0612a}
+.kItem .kitems{font-size:12px;color:#6b8579;margin-top:4px;line-height:1.6}
+.kItem .kbtns{display:flex;gap:6px;margin-top:7px}
+.kItem .kbtns button{flex:1;border:0;border-radius:9px;padding:9px 6px;font-family:inherit;font-size:14px;font-weight:bold;cursor:pointer}
+.kItem .kPay{background:#1f7a4d;color:#fff}
+.kItem .kNo{background:#f0e6e2;color:#8a3a26}
+@media(max-width:800px){#kioskPanel{bottom:74px}}
 </style>
 </head>
 <body>
@@ -101,8 +119,13 @@ main{display:grid;grid-template-columns:1fr 360px;gap:12px;padding:12px;height:c
 <button onclick="openReport()">📊 تقرير اليوم</button>
 <button onclick="openMenu()">⚙️ تعديل المنيو</button>
 <button onclick="openSettings()">🧾 إعدادات الفاتورة</button>
+<button onclick="window.open('kiosk.html','kiosk','width=900,height=1000')">📱 شاشة العميل</button>
 </header>
 <div id="callCard" aria-live="polite"></div>
+<aside id="kioskPanel">
+<div class="kpHead"><span>📱 طلبات شاشة العميل <span class="c" id="kpCount"></span></span></div>
+<div id="kpList"></div>
+</aside>
 <aside id="readyPanel">
 <div class="rpHead"><span>🔔 الطلبات الجاهزة <span class="c" id="rpCount"></span></span></div>
 <div id="rpList"></div>
@@ -187,6 +210,44 @@ function pay(){
  clearCart();
  renderReady();
 }
+
+/* ===================== طلبات شاشة العميل (kiosk.html) ===================== */
+const KIOSK_KEY='zoma_kiosk_v1';
+function kioskList(){ try{ const l=JSON.parse(localStorage.getItem(KIOSK_KEY)||'[]'); return Array.isArray(l)?l.filter(o=>o&&typeof o.no==='number'):[]; }catch(e){ return []; } }
+function kioskWrite(l){ try{ localStorage.setItem(KIOSK_KEY,JSON.stringify(l.slice(0,30))); }catch(e){} }
+function renderKiosk(){
+ const l=kioskList(), P=$('kioskPanel');
+ /* خلي عدّاد الكاشير دايماً بعد أرقام شاشة العميل عشان مايتكررش رقم */
+ const top=l.reduce((m,o)=>Math.max(m,o.no),0);
+ if(top && D.seq<=top){ D.seq=top+1; save(); }
+ $('kpCount').textContent=l.length?('('+l.length+')'):'';
+ if(P)P.classList.toggle('show',l.length>0);
+ $('kpList').innerHTML=l.map(o=>`<div class="kItem">
+  <div class="kTop"><span class="kno">#${arNum(o.no)}</span><span class="knm">${o.name?esc(o.name):'<span style="color:#999">بدون اسم</span>'}</span><span class="ktot">${fmt(o.total||0)} ج</span></div>
+  <div class="kitems">${(o.items||[]).map(i=>esc(i.n)+' ×'+i.q).join('، ')}</div>
+  <div class="kbtns"><button class="kPay" onclick="kioskPay(${o.no})">💵 ادفع</button><button class="kNo" onclick="kioskCancel(${o.no})">إلغاء</button></div>
+ </div>`).join('');
+}
+function kioskCancel(no){ kioskWrite(kioskList().filter(o=>o.no!==no)); renderKiosk(); }
+function kioskPay(no){
+ const o=kioskList().find(x=>x.no===no); if(!o)return;
+ const sub=(o.items||[]).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0);
+ const s={no:o.no,t:o.t||Date.now(),d:today(),name:o.name||'',items:o.items||[],sub,disc:0,service:0,total:sub,src:'kiosk'};
+ if(D.seq<=o.no) D.seq=o.no+1;
+ D.sales.push(s);
+ D.ready=D.ready||[];
+ D.ready.unshift({no:s.no,name:s.name,t:s.t});
+ D.ready=D.ready.slice(0,12);
+ save();
+ if(D.set&&D.set.auto)autoCall(s.no);
+ printInvoice(s);
+ kioskCancel(no);
+ renderReady();
+}
+window.addEventListener('storage',e=>{ if(!e.key||e.key===KIOSK_KEY)renderKiosk(); });
+try{ const _bc=new BroadcastChannel('zoma-pos'); _bc.onmessage=()=>renderKiosk(); }catch(e){}
+setInterval(renderKiosk,3000);
+renderKiosk();
 
 /* ===================== المنادي: الطلبات الجاهزة والنداء ===================== */
 let callTimer=null;
