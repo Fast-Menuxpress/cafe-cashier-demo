@@ -44,7 +44,7 @@
         byId.set(c.id, c);
         var k = normalize(c.text);
         if (k && !byText.has(k)) byText.set(k, c);
-        if (c.kind === 'name') names.push(c);
+        if (String(c.kind || '').indexOf('name') === 0) names.push(c);
       });
       ready = clips.length > 0;
       return clips.length;
