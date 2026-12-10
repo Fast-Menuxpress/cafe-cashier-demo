@@ -1,0 +1,1 @@
+{"name": "كاشير الكافيه", "short_name": "الكاشير", "start_url": "./", "scope": "./", "display": "standalone", "lang": "ar", "dir": "rtl", "background_color": "#f3ece4", "theme_color": "#4b2e1e", "icons": [{"src": "icon.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any"}]}
