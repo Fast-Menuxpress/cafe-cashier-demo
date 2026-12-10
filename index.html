@@ -215,6 +215,7 @@ function pay(){
 const KIOSK_KEY='zoma_kiosk_v1';
 function kioskList(){ try{ const l=JSON.parse(localStorage.getItem(KIOSK_KEY)||'[]'); return Array.isArray(l)?l.filter(o=>o&&typeof o.no==='number'):[]; }catch(e){ return []; } }
 function kioskWrite(l){ try{ localStorage.setItem(KIOSK_KEY,JSON.stringify(l.slice(0,30))); }catch(e){} }
+const kNum=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
 function renderKiosk(){
  const l=kioskList(), P=$('kioskPanel');
  /* خلي عدّاد الكاشير دايماً بعد أرقام شاشة العميل عشان مايتكررش رقم */
@@ -223,7 +224,7 @@ function renderKiosk(){
  $('kpCount').textContent=l.length?('('+l.length+')'):'';
  if(P)P.classList.toggle('show',l.length>0);
  $('kpList').innerHTML=l.map(o=>`<div class="kItem">
-  <div class="kTop"><span class="kno">#${arNum(o.no)}</span><span class="knm">${o.name?esc(o.name):'<span style="color:#999">بدون اسم</span>'}</span><span class="ktot">${fmt(o.total||0)} ج</span></div>
+  <div class="kTop"><span class="kno">#${kNum(o.no)}</span><span class="knm">${o.name?esc(o.name):'<span style="color:#999">بدون اسم</span>'}</span><span class="ktot">${fmt(o.total||0)} ج</span></div>
   <div class="kitems">${(o.items||[]).map(i=>esc(i.n)+' ×'+i.q).join('، ')}</div>
   <div class="kbtns"><button class="kPay" onclick="kioskPay(${o.no})">💵 ادفع</button><button class="kNo" onclick="kioskCancel(${o.no})">إلغاء</button></div>
  </div>`).join('');
@@ -247,7 +248,7 @@ function kioskPay(no){
 window.addEventListener('storage',e=>{ if(!e.key||e.key===KIOSK_KEY)renderKiosk(); });
 try{ const _bc=new BroadcastChannel('zoma-pos'); _bc.onmessage=()=>renderKiosk(); }catch(e){}
 setInterval(renderKiosk,3000);
-renderKiosk();
+setTimeout(renderKiosk,0);
 
 /* ===================== المنادي: الطلبات الجاهزة والنداء ===================== */
 let callTimer=null;
