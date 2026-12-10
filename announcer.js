@@ -265,10 +265,11 @@
   /* تحميل مسبق في الخلفية: الأرقام والمقاطع الأول، وبعدهم الأسماء.
      الجمل (lines) بتتحمّل أول ما تُستخدم بس. */
   function preload(which) {
-    var order = which || ['segs-1', 'segs-2'].concat(
-      parts.filter(function (p) { return p.indexOf('nums') === 0; }),
-      parts.filter(function (p) { return p.indexOf('names') === 0; })
-    );
+    var order = which || parts.filter(function (p) { return p.indexOf('seg-') === 0; })
+      .concat(
+        parts.filter(function (p) { return p.indexOf('num-') === 0; }),
+        parts.filter(function (p) { return p.indexOf('name-') === 0; })
+      );
     return order.reduce(function (p, name) {
       return p.then(function () { return ensurePart(name).catch(function () {}); });
     }, Promise.resolve());
