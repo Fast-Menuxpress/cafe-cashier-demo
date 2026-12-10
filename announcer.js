@@ -33,7 +33,22 @@
 
   function build() {
     var idx = global.BANKIDX;
-    if (!idx || !idx.clips) return 0;
+    if (!idx || !idx.clips) {
+      /* احتياطي: البنك القديم المدمج (bank-1.js / bank-2.js) */
+      var legacy = Array.isArray(global.BANK) ? global.BANK : [];
+      clips = legacy.filter(function (c) { return c && c.text && c.src; })
+        .map(function (c) { return { id: c.id, kind: c.kind, text: c.text, src: c.src, part: null, i: 0 }; });
+      parts = [];
+      byId = new Map(); byText = new Map(); names = [];
+      clips.forEach(function (c) {
+        byId.set(c.id, c);
+        var k = normalize(c.text);
+        if (k && !byText.has(k)) byText.set(k, c);
+        if (c.kind === 'name') names.push(c);
+      });
+      ready = clips.length > 0;
+      return clips.length;
+    }
     clips = idx.clips;
     parts = idx.parts || [];
     byId = new Map(); byText = new Map(); names = [];
@@ -83,6 +98,11 @@
 
   function getBuffer(c) {
     if (buffers.has(c.id)) return Promise.resolve(buffers.get(c.id));
+    if (!c.part && c.src) {
+      return fetch(c.src).then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+        .then(function (buf) { buffers.set(c.id, buf); return buf; });
+    }
     return ensurePart(c.part).then(function () {
       var arr = (global.BANKPARTS || {})[c.part];
       if (!arr || !arr[c.i]) throw new Error('missing clip ' + c.id);
