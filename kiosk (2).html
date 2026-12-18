@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2f24">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>كافيه زوما — اطلب وأنا معاك</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1b5540,#0b241c 70%);color:#eaf5ee;overflow:hidden}
+#app{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;padding:12px;height:100%}
+@media(max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto;height:auto}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;position:relative}
+.top{display:flex;align-items:center;gap:10px;width:100%;justify-content:space-between}
+.brand{font-size:20px;font-weight:bold;letter-spacing:.3px}
+.brand small{font-weight:normal;opacity:.7;font-size:12px;display:block}
+.pill{font-size:12px;font-weight:bold;padding:6px 11px;border-radius:999px;background:#1d5a45;color:#c9e7d9;white-space:nowrap}
+.pill.bad{background:#5a4410;color:#f4dca4}
+.mascot{width:min(42vh,300px);max-width:70vw;filter:drop-shadow(0 12px 30px #0007)}
+.mouth{transform-origin:center;transition:transform .12s}
+.talking .mouth{animation:talk .32s infinite alternate}
+@keyframes talk{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+.eye{animation:blink 5.5s infinite}
+@keyframes blink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
+.bubble{background:#f7fbf8;color:#12312a;border-radius:20px;padding:16px 18px;font-size:clamp(18px,2.4vw,26px);line-height:1.55;font-weight:600;min-height:84px;width:100%;box-shadow:0 8px 24px #0005;position:relative}
+.bubble:after{content:"";position:absolute;top:-9px;right:44px;border:10px solid transparent;border-bottom-color:#f7fbf8;border-top:0}
+.log{width:100%;max-height:22vh;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:14px;opacity:.92;padding:2px}
+.log div{padding:7px 11px;border-radius:12px;max-width:92%}
+.log .u{align-self:flex-start;background:#1d5a45;color:#dff3e8}
+.log .b{align-self:flex-end;background:#123c30;color:#bfe3d2}
+.micbar{display:flex;gap:10px;width:100%;align-items:center}
+.mic{flex:1;border:0;border-radius:18px;padding:18px;font-family:inherit;font-size:20px;font-weight:bold;background:#1f7a4d;color:#fff;box-shadow:0 5px 0 #14563a;cursor:pointer}
+.mic:active{transform:translateY(2px);box-shadow:none}
+.mic.on{background:#b3402a;box-shadow:0 5px 0 #7d2a1c}
+.ghost{border:1px solid #2e6a53;background:#123c30;color:#cfe9dc;border-radius:14px;padding:12px;font-family:inherit;font-size:14px;cursor:pointer}
+.panel{background:#f7fbf8;color:#12312a;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;box-shadow:0 10px 30px #0006}
+.panel h2{font-size:15px;margin:0;color:#3c5a4f;display:flex;justify-content:space-between;align-items:center}
+.offers{display:flex;gap:8px;overflow:auto;padding-bottom:2px}
+.offer{white-space:nowrap;background:#eef7f1;border:1px solid #b9d2c6;color:#1f5c46;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;overflow:auto;flex:1;align-content:start}
+.item{background:#fff;border:1px solid #d7e5df;border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:78px}
+.item:active{transform:scale(.97);background:#e9f3ee}
+.item b{font-size:16px}
+.item span{color:#a0612a;font-weight:bold;font-size:14px}
+.item.hot{border-color:#2f9d6d;box-shadow:0 0 0 3px #2f9d6d33}
+.cart{max-height:26vh;overflow:auto;font-size:14px}
+.cl{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #eef2f0}
+.cl .n{flex:1;font-weight:bold}
+.cl button{width:38px;height:38px;border:0;border-radius:10px;background:#e6efe9;color:#123b2f;font-size:18px;font-weight:bold}
+.cl b{min-width:26px;text-align:center}
+.cl .v{width:66px;text-align:left;color:#a0612a;font-weight:bold}
+.total{display:flex;justify-content:space-between;font-weight:bold;font-size:18px;color:#123b2f}
+#name{width:100%;font-family:inherit;font-size:18px;padding:12px;border:2px solid #cfdcd6;border-radius:12px;background:#fbfdfc}
+.ok{width:100%;padding:16px;border:0;border-radius:14px;background:#1f7a4d;color:#fff;font-family:inherit;font-size:19px;font-weight:bold;box-shadow:0 4px 0 #14563a}
+.ok:disabled{opacity:.5;box-shadow:none}
+#done{position:fixed;inset:0;background:linear-gradient(180deg,#0d2f24,#1f7a4d);color:#fff;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
+#done.show{display:flex}
+#done .big{font-size:clamp(60px,17vw,150px);font-weight:bold;line-height:1}
+#done .lbl{font-size:20px;opacity:.85}
+#done .who{font-size:clamp(26px,7vw,44px);font-weight:bold;margin-top:12px}
+#done .msg{font-size:clamp(17px,4.4vw,24px);line-height:1.8;margin-top:20px;background:#ffffff1a;border-radius:18px;padding:16px;max-width:640px}
+#done button{margin-top:24px;padding:16px 32px;border:0;border-radius:14px;background:#fff;color:#123b2f;font-family:inherit;font-size:19px;font-weight:bold}
+#start{position:fixed;inset:0;background:radial-gradient(800px 400px at 50% 30%,#1b5540,#081d16);z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px;cursor:pointer}
+#start h1{font-size:clamp(26px,6vw,44px);margin:0}
+#start p{font-size:clamp(15px,3.6vw,20px);opacity:.85;margin:0;max-width:520px;line-height:1.8}
+#start .tap{font-size:clamp(20px,5vw,30px);font-weight:bold;background:#1f7a4d;padding:16px 34px;border-radius:999px;box-shadow:0 6px 0 #14563a}
+.hint{font-size:12.5px;color:#8fb7a4;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="stage">
+    <div class="top">
+      <div class="brand">☕ كافيه زوما <small>اطلب وأنا معاك</small></div>
+      <div class="pill" id="pill">جاهز</div>
+    </div>
+    <svg class="mascot" id="mascot" viewBox="0 0 320 320" aria-hidden="true">
+      <defs><linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcebe3"/></linearGradient></defs>
+      <ellipse cx="160" cy="292" rx="96" ry="14" fill="#00000033"/>
+      <path d="M232 150h18a26 26 0 0 1 0 52h-18" fill="none" stroke="#f0f6f2" stroke-width="12" stroke-linecap="round"/>
+      <path d="M64 138h192v72a56 56 0 0 1-56 56h-80a56 56 0 0 1-56-56z" fill="url(#cup)"/>
+      <path d="M64 138h192v18H64z" fill="#c9dcd2"/>
+      <ellipse cx="160" cy="138" rx="96" ry="16" fill="#6b4a2f"/>
+      <ellipse cx="160" cy="138" rx="78" ry="11" fill="#8a6240"/>
+      <g class="eye"><ellipse cx="126" cy="196" rx="13" ry="16" fill="#12312a"/><ellipse cx="194" cy="196" rx="13" ry="16" fill="#12312a"/>
+      <circle cx="130" cy="190" r="4" fill="#fff"/><circle cx="198" cy="190" r="4" fill="#fff"/></g>
+      <path class="mouth" d="M140 226q20 18 40 0" fill="none" stroke="#12312a" stroke-width="8" stroke-linecap="round"/>
+      <path d="M118 118c-14-18 10-24-2-42" fill="none" stroke="#ffffff55" stroke-width="7" stroke-linecap="round"/>
+      <path d="M160 112c-14-18 10-24-2-42" fill="none" stroke="#ffffff55" stroke-width="7" stroke-linecap="round"/>
+      <path d="M202 118c-14-18 10-24-2-42" fill="none" stroke="#ffffff55" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" id="bubble">أهلاً بيك في كافيه زوما. قولي تحب تشرب إيه؟</div>
+    <div class="log" id="log"></div>
+    <div class="micbar">
+      <button class="mic" id="micBtn" type="button">🎤 اتكلم معايا</button>
+      <button class="ghost" id="muteBtn" type="button" title="الصوت">🔊</button>
+    </div>
+    <div class="hint" id="hint">اتكلم بصوتك أو المس الأصناف. لو المايك مش شغال، اللمس بيعمل كل حاجة.</div>
+  </section>
+
+  <section class="panel">
+    <h2>اطلب من المنيو <span style="font-weight:normal;font-size:12px;color:#8fa49b">المس الصنف أو قوله بالكلام</span></h2>
+    <div class="offers" id="offers"></div>
+    <div class="grid" id="grid"></div>
+    <div class="cart" id="cart"></div>
+    <div class="total"><span>الإجمالي</span><span id="total">0 ج</span></div>
+    <input id="name" placeholder="اسمك إيه؟ (المنادي هينادي بيه)" autocomplete="off" maxlength="24">
+    <button class="ok" id="okBtn" type="button" disabled>أكد الطلب</button>
+  </section>
+</div>
+
+<div id="done">
+  <div class="lbl">طلب رقم</div>
+  <div class="big" id="dNo">٠</div>
+  <div class="who" id="dName">—</div>
+  <div class="msg" id="dMsg">توجّه للكاشير، ادفع المقابل، ثم انتظر لحين الانتهاء.</div>
+  <button id="againBtn" type="button">طلب جديد</button>
+</div>
+
+<div id="start">
+  <h1>☕ كافيه زوما</h1>
+  <p>أنا زومة، هساعدك تختار وتطلب. المس الشاشة عشان نبدأ.</p>
+  <div class="tap">المس للبدء</div>
+</div>
+
+<script>
+"use strict";
+/* ================== إعدادات ================== */
+const CFG = {
+  WORKER: 'https://mounadi-tts.mohamednnaser54.workers.dev',
+  KEY: 'b4869322b81434c4f9243a8183906bd8',
+  OFFERS: [
+    'عرض النهاردة: كرواسون مع أي قهوة بسعر مخفّض',
+    'عرض الاتنين: قهوتين بسعر واحدة'
+  ],
+  AUTO_LISTEN: true
+};
+const KEY_POS = 'cafePOS_v1', KEY_KIOSK = 'zoma_kiosk_v1';
+const DEF = [{n:'إسبريسو',p:35,c:'مشروبات ساخنة'},{n:'قهوة تركي',p:30,c:'مشروبات ساخنة'},{n:'كابتشينو',p:50,c:'مشروبات ساخنة'},
+{n:'لاتيه',p:55,c:'مشروبات ساخنة'},{n:'شاي',p:20,c:'مشروبات ساخنة'},{n:'نسكافيه',p:30,c:'مشروبات ساخنة'},
+{n:'آيس لاتيه',p:60,c:'مشروبات باردة'},{n:'آيس كوفي',p:55,c:'مشروبات باردة'},{n:'عصير برتقال',p:45,c:'مشروبات باردة'},
+{n:'عصير ليمون نعناع',p:40,c:'مشروبات باردة'},{n:'مياه',p:10,c:'مشروبات باردة'},
+{n:'كرواسون',p:35,c:'حلويات'},{n:'براونيز',p:45,c:'حلويات'},{n:'تشيز كيك',p:65,c:'حلويات'},{n:'وافل',p:70,c:'حلويات'},
+{n:'ساندوتش جبنة',p:40,c:'سناكس'},{n:'ساندوتش دجاج',p:60,c:'سناكس'},{n:'بطاطس',p:35,c:'سناكس'}];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arNum = n => String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+const fmt = n => (Math.round(n*100)/100).toLocaleString('en-US');
+
+let MENU = DEF, cart = {}, name = '', HIST = [], muted = false, autoListen = CFG.AUTO_LISTEN;
+let SERVER = false, lastSeq = 1, bc = null;
+try { bc = new BroadcastChannel('zoma-pos'); } catch (e) { bc = null; }
+
+/* ================== المنيو والطلب ================== */
+function readPOS(){ try { return JSON.parse(localStorage.getItem(KEY_POS)||'null'); } catch(e){ return null; } }
+function loadMenu(){
+  const d = readPOS();
+  MENU = (d && Array.isArray(d.menu) && d.menu.length) ? d.menu : DEF;
+  renderMenu();
+}
+function renderMenu(){
+  $('grid').innerHTML = MENU.map((m,i)=>`<div class="item" data-i="${i}"><b>${esc(m.n)}</b><span>${m.p} ج</span></div>`).join('');
+  $('grid').querySelectorAll('.item').forEach(el=>el.addEventListener('click',()=>{
+    const i = +el.dataset.i; addItem(i,1);
+    flash(i); speak(MENU[i].n);
+    say2(`تحب حاجة تانية معاك؟`);
+  }));
+}
+function flash(i){
+  const el = $('grid').querySelector(`[data-i="${i}"]`);
+  if(!el) return; el.classList.add('hot'); setTimeout(()=>el.classList.remove('hot'),900);
+}
+function addItem(i,q){ cart[i]=(cart[i]||0)+q; if(cart[i]<=0) delete cart[i]; renderCart(); }
+function renderCart(){
+  const ids = Object.keys(cart);
+  $('cart').innerHTML = ids.length ? ids.map(i=>{ const m=MENU[i]; return `<div class="cl"><span class="n">${esc(m.n)}</span>
+    <button data-i="${i}" data-d="-1">−</button><b>${cart[i]}</b><button data-i="${i}" data-d="1">+</button>
+    <span class="v">${fmt(cart[i]*m.p)} ج</span></div>`; }).join('')
+    : '<div style="color:#8fa49b;text-align:center;padding:8px">لسه مفيش أصناف</div>';
+  $('cart').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>addItem(+b.dataset.i,+b.dataset.d)));
+  const t = ids.reduce((a,i)=>a+cart[i]*MENU[i].p,0);
+  $('total').textContent = fmt(t)+' ج';
+  $('okBtn').disabled = !ids.length;
+}
+function cartNames(){ return Object.keys(cart).map(i=>({n:MENU[i].n,q:cart[i]})); }
+function applyItems(list){
+  const next = {};
+  (list||[]).forEach(it=>{
+    let i = -1;
+    if(typeof it.i === 'number' && MENU[it.i]) i = it.i;
+    else if(it.n) i = MENU.findIndex(m=>m.n===it.n);
+    if(i>=0 && it.q>0) next[i] = (next[i]||0) + it.q;
+  });
+  cart = next; renderCart();
+}
+
+/* ================== الأصوات ================== */
+const V = { map:new Map(), num:new Map(), parts:{}, buf:new Map(), ctx:null, gain:null, ready:false, queue:Promise.resolve() };
+const vnorm = s => String(s==null?'':s)
+  .replace(/[\u0610-\u061A\u064B-\u0652\u0670\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ').toLowerCase();
+
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.async=true; s.onload=res; s.onerror=()=>rej(new Error('load '+src)); document.head.appendChild(s); }); }
+
+async function voiceInit(){
+  try { await loadScript('bank/idx.js'); } catch(e){}
+  try { await loadScript('kiosk-voice.js'); } catch(e){}
+  const idx = window.BANKIDX || {};
+  const all = (idx.clips||[]).concat(window.KIOSKCLIPS||[]);
+  all.forEach(c=>{
+    const k = vnorm(c.text);
+    if(k && !V.map.has(k)) V.map.set(k,c);
+    if(c.kind === 'number'){
+      const n = parseInt(String(c.text).replace(/[^\d]/g,''),10);
+      if(n>0 && !V.num.has(n)) V.num.set(n,c);
+    }
+  });
+  if(window.KIOSKPARTS && window.KIOSKPARTS.kv) V.parts.kv = window.KIOSKPARTS.kv;
+  V.ready = true;
+}
+async function ensurePart(p){
+  if(V.parts[p]) return V.parts[p];
+  const src = (p === 'kv') ? 'kiosk-voice.js' : ('bank/'+p+'.js');
+  await loadScript(src);
+  if(p === 'kv'){ V.parts.kv = (window.KIOSKPARTS||{}).kv || []; }
+  else { V.parts[p] = (window.BANKPARTS||{})[p] || []; }
+  return V.parts[p];
+}
+function actx(){
+  if(!V.ctx){ const A = window.AudioContext||window.webkitAudioContext; V.ctx = new A(); V.gain = V.ctx.createGain(); V.gain.gain.value = 1; V.gain.connect(V.ctx.destination); }
+  if(V.ctx.state === 'suspended') V.ctx.resume();
+  return V.ctx;
+}
+async function decodeClip(c){
+  const key = c.part+'#'+c.i;
+  if(V.buf.has(key)) return V.buf.get(key);
+  const arr = await ensurePart(c.part);
+  const b64 = arr[c.i];
+  if(!b64) throw new Error('no clip');
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  const ctx = actx();
+  const buf = await new Promise((res,rej)=>ctx.decodeAudioData(bytes.buffer.slice(0), res, rej));
+  V.buf.set(key, buf); return buf;
+}
+function playBuf(buf){
+  return new Promise(res=>{
+    let done = false;
+    const fin = ()=>{ if(!done){ done = true; res(); } };
+    try{
+      const ctx = actx(); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(V.gain);
+      src.onended = fin; src.start();
+      setTimeout(fin, Math.max(400, (buf.duration||1)*1000 + 250));
+    }catch(e){ fin(); }
+  });
+}
+async function playClips(list){
+  for(const c of list){ try { await playBuf(await decodeClip(c)); } catch(e){} }
+}
+/* تجميع جملة من المقاطع: أطول تطابق الأول */
+function compose(text){
+  const words = vnorm(text).split(' ').filter(Boolean);
+  if(!words.length) return null;
+  const out = []; let i = 0, matched = 0;
+  while(i < words.length){
+    let done = false;
+    for(let n = Math.min(6, words.length-i); n >= 1; n--){
+      const gram = words.slice(i, i+n).join(' ');
+      const clip = V.map.get(gram);
+      if(clip){ out.push(clip); matched += n; i += n; done = true; break; }
+      if(n === 1){
+        const num = parseInt(gram,10);
+        if(V.num.has(num)){ out.push(V.num.get(num)); matched += 1; i += 1; done = true; break; }
+      }
+    }
+    if(!done) i++;
+  }
+  const cov = matched / words.length;
+  return cov >= 0.62 && out.length ? out : null;
+}
+function browserSpeak(text){
+  return new Promise(res=>{
+    if(!window.speechSynthesis){ res(); return; }
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-EG'; u.rate = .98;
+      const vs = speechSynthesis.getVoices()||[];
+      const ar = vs.find(v=>/ar[-_]?EG/i.test(v.lang)) || vs.find(v=>/^ar/i.test(v.lang));
+      if(ar) u.voice = ar;
+      u.onend = ()=>res(); u.onerror = ()=>res();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(res, Math.min(15000, 1400 + text.length*95));
+    }catch(e){ res(); }
+  });
+}
+let speaking = false;
+function speak(text){
+  const t = String(text||'').trim();
+  if(!t || muted) return Promise.resolve();
+  $('bubble').textContent = t;
+  V.queue = V.queue.then(async ()=>{
+    speaking = true; $('mascot').classList.add('talking');
+    const guard = new Promise(r=>setTimeout(r, 14000));
+    try{
+      const exact = V.map.get(vnorm(t));
+      if(exact){ await playClips([exact]); }
+      else {
+        const comp = V.ready ? compose(t) : null;
+        if(comp) await playClips(comp);
+        else await browserSpeak(t);
+      }
+    } finally { speaking = false; $('mascot').classList.remove('talking'); }
+  });
+  V.queue = Promise.race([V.queue, new Promise(r=>setTimeout(r, 15000))]);
+  return V.queue;
+}
+function say2(text){ /* سطر قصير إضافي من غير ما يقطع الرد */ return speak(text); }
+
+/* ================== الكلام (سمع) ================== */
+let rec = null, listening = false, autoTimer = null;
+function micSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function startMic(delay){
+  clearTimeout(autoTimer);
+  if(!micSupported()){ $('hint').textContent = 'المتصفح ده مش بيدعم الكلام. المس الأصناف من المنيو.'; return; }
+  if(listening) return;
+  const go = ()=>{
+    if(listening || speaking) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    rec = new SR(); rec.lang = 'ar-EG'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+    listening = true; $('micBtn').classList.add('on'); $('micBtn').textContent = '🎙️ بسمعك…';
+    rec.onresult = e => {
+      const t = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+      if(t.trim()) handleText(t.trim());
+    };
+    rec.onerror = e => {
+      listening = false; $('micBtn').classList.remove('on'); $('micBtn').textContent = '🎤 اتكلم معايا';
+      const err = e && e.error;
+      $('hint').textContent = err === 'not-allowed' ? 'محتاج إذن المايك من المتصفح (أيقونة القفل فوق). تقدر تطلب باللمس.'
+        : err === 'no-speech' ? 'مسمعتش حاجة، جرّب تاني أو المس الأصناف.'
+        : 'الكلام مش شغال دلوقتي — اللمس شغال.';
+    };
+    rec.onend = () => { listening = false; $('micBtn').classList.remove('on'); $('micBtn').textContent = '🎤 اتكلم معايا'; };
+    try { actx(); rec.start(); } catch(e){ listening = false; $('micBtn').classList.remove('on'); $('micBtn').textContent = '🎤 اتكلم معايا'; }
+  };
+  if(delay) autoTimer = setTimeout(go, delay); else go();
+}
+function stopMic(){ try { rec && rec.stop(); } catch(e){} listening = false; $('micBtn').classList.remove('on'); $('micBtn').textContent = '🎤 اتكلم معايا'; }
+
+/* ================== العقل: موديل أونلاين + بديل محلي ================== */
+async function askModel(text){
+  const body = {
+    menu: MENU.map(m=>({n:m.n,p:m.p,c:m.c})),
+    offers: CFG.OFFERS,
+    cart: cartNames(),
+    customer: name || '',
+    messages: HIST.concat([{role:'user',text:text}]).slice(-8)
+  };
+  const r = await fetch(CFG.WORKER + '/chat', {
+    method:'POST', headers:{'Content-Type':'application/json','X-Mounadi-Key':CFG.KEY},
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error('http '+r.status);
+  const j = await r.json();
+  if(!j || !j.ok) throw new Error('bad');
+  return j;
+}
+const STOPWORDS = ['عايز','عاوز','ممكن','لو','سمحت','من','فضلك','انا','أنا','هات','هاتلي','أطلب','اطلب','حابب','حبيت','بقى','كمان','معايا','معاية','واحد','واحدة'];
+function localBrain(text){
+  const t = ' ' + vnorm(text) + ' ';
+  const hits = [];
+  MENU.forEach((m,i)=>{ const k = vnorm(m.n); if(k && t.indexOf(' ' + k + ' ') >= 0) hits.push(i); });
+  const qty = /(اتنين|٢|2)/.test(t) ? 2 : /(تلاتة|تلات|٣|3)/.test(t) ? 3 : 1;
+  if(hits.length){
+    const next = cartNames();
+    hits.forEach(i=>{ const e = next.find(x=>x.n===MENU[i].n); if(e) e.q += qty; else next.push({n:MENU[i].n,q:qty}); });
+    const price = hits.map(i=>MENU[i].n + ' ' + MENU[i].p + ' جنيه').join('، ');
+    return { reply: hits.map(i=>MENU[i].n).join(' و ') + '، تحت أمرك. ' + price + '. تحب حاجة تانية معاك؟', items: next };
+  }
+  if(/(بكام|سعر|كام)/.test(t)){
+    return { reply: 'قولي الصنف اللي عايز تعرف سعره وأنا أقولك.', items: null };
+  }
+  if(/(شيل|الغي|إلغاء|مسح)/.test(t)){
+    return { reply: 'تمام، شيلت الطلب. تحب تختار من جديد؟', items: [] };
+  }
+  if(/(تمام|خلاص|أكد|اكد|ادفع|كمل|كده)/.test(t)){
+    return { reply: name ? ('تمام يا ' + name + '، هأكد الطلب.') : 'تمام، اسمك إيه عشان أنادي عليك؟', items: null, confirm: true };
+  }
+  if(/(اسمي|أنا|انا)\s/.test(t)){
+    const m = text.replace(/[^\p{L}\s]/gu,' ').split(/\s+/).filter(w=>w && !STOPWORDS.includes(w));
+    if(m.length) return { reply: 'تشرفنا يا ' + m[0] + '.', items: null, name: m[0] };
+  }
+  if(/(المنيو|عندكم|عندك|إيه|ايه|في إيه|مشروبات|حلويات|سناكس)/.test(t)){
+    return { reply: 'عندنا مشروبات ساخنة زي الكابتشينو واللاتيه، وباردة زي الآيس لاتيه، وحلويات زي التشيز كيك والكرواسون. ' + CFG.OFFERS[0] + '.', items: null };
+  }
+  return { reply: 'معلش مفهمتش. تقدر تقولي اسم الصنف، أو تختاره من الشاشة.', items: null };
+}
+function addLog(who, text){
+  const d = document.createElement('div');
+  d.className = who === 'user' ? 'u' : 'b';
+  d.textContent = (who === 'user' ? 'إنت: ' : 'زومة: ') + text;
+  $('log').appendChild(d); $('log').scrollTop = $('log').scrollHeight;
+  while($('log').children.length > 12) $('log').removeChild($('log').firstChild);
+}
+
+async function handleText(text){
+  addLog('user', text);
+  $('pill').textContent = 'بفكر…';
+  let res = null;
+  try { res = await askModel(text); $('pill').textContent = 'متصل'; $('pill').classList.remove('bad'); }
+  catch(e){ res = localBrain(text); $('pill').textContent = 'بدون نت — وضع اللمس'; $('pill').classList.add('bad'); }
+  if(res.items) applyItems(res.items);
+  if(res.name){ name = res.name; $('name').value = name; }
+  const reply = res.reply || 'تحب تطلب إيه؟';
+  HIST.push({role:'user',text:text}, {role:'model',text:reply});
+  if(HIST.length > 12) HIST = HIST.slice(-12);
+  addLog('bot', reply);
+  await speak(reply);
+  if(res.confirm && Object.keys(cart).length){ setTimeout(()=>confirmOrder(), 400); return; }
+  if(autoListen) startMic(900);
+}
+
+/* ================== إرسال الطلب للكاشير ================== */
+function nextNumber(){
+  const d = readPOS() || {}; let no = +(d.seq || 1);
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(KEY_KIOSK)||'[]'); } catch(e){ list = []; }
+  (list||[]).forEach(o=>{ if(o && typeof o.no === 'number' && o.no >= no) no = o.no + 1; });
+  return Math.max(no, lastSeq||1);
+}
+function uid(){ try { return crypto.randomUUID(); } catch(e){ return 'c'+Date.now()+Math.random().toString(16).slice(2); } }
+
+async function confirmOrder(){
+  const ids = Object.keys(cart);
+  if(!ids.length) return;
+  const nm = ($('name').value || name || '').trim().slice(0,24);
+  const items = ids.map(i=>({n:MENU[i].n,p:MENU[i].p,q:cart[i],c:MENU[i].c}));
+  const total = items.reduce((a,x)=>a+x.p*x.q,0);
+  const order = { cid: uid(), no: nextNumber(), t: Date.now(), name: nm, items: items, total: total, src: 'kiosk' };
+  let sent = false;
+  if(SERVER){
+    try{
+      const r = await fetch('/api/order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(order) });
+      if(r.ok){ const j = await r.json(); if(j && j.order) order.no = j.order.no; sent = true; }
+    }catch(e){}
+  }
+  if(!sent){
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(KEY_KIOSK)||'[]'); } catch(e){ list = []; }
+    list = list.filter(o=>o && o.no !== order.no); list.unshift(order);
+    try { localStorage.setItem(KEY_KIOSK, JSON.stringify(list.slice(0,30))); } catch(e){}
+    if(bc){ try { bc.postMessage({type:'new-order', order:order}); } catch(e){} }
+  }
+  showDone(order);
+}
+function showDone(o){
+  $('dNo').textContent = arNum(o.no);
+  $('dName').textContent = o.name || 'من غير اسم';
+  $('done').classList.add('show');
+  const who = o.name ? ('، يا ' + o.name) : '';
+  speak('طلب رقم ' + o.no + who + '. توجّه للكاشير، ادفع المقابل، ثم انتظر لحين الانتهاء.');
+  cart = {}; $('name').value = ''; name = ''; renderCart(); HIST = [];
+}
+
+/* ================== التشغيل ================== */
+$('micBtn').addEventListener('click', ()=>{ if(listening) stopMic(); else startMic(); });
+$('muteBtn').addEventListener('click', ()=>{
+  muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  if(muted){ try{ speechSynthesis.cancel(); }catch(e){} }
+});
+$('okBtn').addEventListener('click', ()=>confirmOrder());
+$('name').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); confirmOrder(); } });
+$('againBtn').addEventListener('click', ()=>{ $('done').classList.remove('show'); loadMenu(); cart={}; renderCart(); name=''; HIST=[]; $('bubble').textContent = 'أهلاً بيك تاني. تحب تطلب إيه؟'; speak('أهلاً بيك في كافيه زوما، نوّرتنا.'); startMic(1200); });
+
+$('offers').innerHTML = CFG.OFFERS.map(o=>`<div class="offer">${esc(o)}</div>`).join('');
+loadMenu(); renderCart();
+$('pill').textContent = micSupported() ? 'جاهز' : 'جاهز — لمس';
+if(!micSupported()) $('pill').classList.add('bad');
+
+(async function boot(){
+  await voiceInit();
+  try{
+    const r = await fetch('/api/info');
+    if(r.ok){ const j = await r.json(); if(j && j.kioskUrl){ SERVER = true; } }
+  }catch(e){}
+  try{ const s = await fetch('/api/state').then(r=>r.json()); if(s && s.seq) lastSeq = s.seq; }catch(e){}
+})();
+
+$('start').addEventListener('click', async ()=>{
+  $('start').style.display = 'none';
+  actx();
+  await speak('أهلاً بيك في كافيه زوما، نوّرتنا.');
+  if(micSupported()) startMic(400);
+});
+</script>
+</body>
+</html>
