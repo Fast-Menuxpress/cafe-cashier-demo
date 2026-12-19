@@ -39,6 +39,7 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1
 .panel h2{font-size:15px;margin:0;color:#3c5a4f;display:flex;justify-content:space-between;align-items:center}
 .offers{display:flex;gap:8px;overflow:auto;padding-bottom:2px}
 .offer{white-space:nowrap;background:#eef7f1;border:1px solid #b9d2c6;color:#1f5c46;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:bold}
+.offer.demo{background:#fdf3e0;border-color:#e2c894;color:#8a6320}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;overflow:auto;flex:1;align-content:start}
 .item{background:#fff;border:1px solid #d7e5df;border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:78px}
 .item:active{transform:scale(.97);background:#e9f3ee}
@@ -127,14 +128,19 @@ body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1
 
 <script>
 "use strict";
+/* للتجربة: استخدم أسماء وهمية في أي تجربة على الشاشة.
+   اسم العميل مبيتبعتش للسحابة خالص — الشاشة بتبعت للموديل «فيه اسم / مفيش اسم» بس. */
 /* ================== إعدادات ================== */
 const CFG = {
   WORKER: 'https://mounadi-tts.mohamednnaser54.workers.dev',
   KEY: 'b4869322b81434c4f9243a8183906bd8',
-  OFFERS: [
-    'عرض النهاردة: كرواسون مع أي قهوة بسعر مخفّض',
-    'عرض الاتنين: قهوتين بسعر واحدة'
+  /* عروض تجريبية للتجربة بس — تتغيّر لما محمد يأكد العروض الحقيقية للكافيه.
+     الشاشة بتعرضها بلافتة «عروض تجريبية» والموديل بيتقاله إنها اقتراح مش عرض رسمي. */
+  DEMO_OFFERS: [
+    'كرواسون مع أي قهوة بسعر مخفّض',
+    'قهوتين بسعر واحدة'
   ],
+  OFFERS_ARE_DEMO: true,
   AUTO_LISTEN: true
 };
 const KEY_POS = 'cafePOS_v1', KEY_KIOSK = 'zoma_kiosk_v1';
@@ -250,8 +256,13 @@ async function decodeClip(c){
 }
 function playBuf(buf){
   return new Promise(res=>{
-    const ctx = actx(); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(V.gain);
-    src.onended = ()=>res(); src.start();
+    let done = false;
+    const fin = ()=>{ if(!done){ done = true; res(); } };
+    try{
+      const ctx = actx(); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(V.gain);
+      src.onended = fin; src.start();
+      setTimeout(fin, Math.max(400, (buf.duration||1)*1000 + 250));
+    }catch(e){ fin(); }
   });
 }
 async function playClips(list){
@@ -300,6 +311,7 @@ function speak(text){
   $('bubble').textContent = t;
   V.queue = V.queue.then(async ()=>{
     speaking = true; $('mascot').classList.add('talking');
+    const guard = new Promise(r=>setTimeout(r, 14000));
     try{
       const exact = V.map.get(vnorm(t));
       if(exact){ await playClips([exact]); }
@@ -310,6 +322,7 @@ function speak(text){
       }
     } finally { speaking = false; $('mascot').classList.remove('talking'); }
   });
+  V.queue = Promise.race([V.queue, new Promise(r=>setTimeout(r, 15000))]);
   return V.queue;
 }
 function say2(text){ /* سطر قصير إضافي من غير ما يقطع الرد */ return speak(text); }
@@ -348,9 +361,10 @@ function stopMic(){ try { rec && rec.stop(); } catch(e){} listening = false; $('
 async function askModel(text){
   const body = {
     menu: MENU.map(m=>({n:m.n,p:m.p,c:m.c})),
-    offers: CFG.OFFERS,
+    offers: CFG.DEMO_OFFERS,
+    offersDemo: CFG.OFFERS_ARE_DEMO,
     cart: cartNames(),
-    customer: name || '',
+    hasName: !!name,
     messages: HIST.concat([{role:'user',text:text}]).slice(-8)
   };
   const r = await fetch(CFG.WORKER + '/chat', {
@@ -388,7 +402,7 @@ function localBrain(text){
     if(m.length) return { reply: 'تشرفنا يا ' + m[0] + '.', items: null, name: m[0] };
   }
   if(/(المنيو|عندكم|عندك|إيه|ايه|في إيه|مشروبات|حلويات|سناكس)/.test(t)){
-    return { reply: 'عندنا مشروبات ساخنة زي الكابتشينو واللاتيه، وباردة زي الآيس لاتيه، وحلويات زي التشيز كيك والكرواسون. ' + CFG.OFFERS[0] + '.', items: null };
+    return { reply: 'عندنا مشروبات ساخنة زي الكابتشينو واللاتيه، وباردة زي الآيس لاتيه، وحلويات زي التشيز كيك والكرواسون. لو تحب، ممكن أجرب معاك اقتراح: ' + CFG.DEMO_OFFERS[0] + '.', items: null };
   }
   return { reply: 'معلش مفهمتش. تقدر تقولي اسم الصنف، أو تختاره من الشاشة.', items: null };
 }
@@ -469,7 +483,7 @@ $('okBtn').addEventListener('click', ()=>confirmOrder());
 $('name').addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); confirmOrder(); } });
 $('againBtn').addEventListener('click', ()=>{ $('done').classList.remove('show'); loadMenu(); cart={}; renderCart(); name=''; HIST=[]; $('bubble').textContent = 'أهلاً بيك تاني. تحب تطلب إيه؟'; speak('أهلاً بيك في كافيه زوما، نوّرتنا.'); startMic(1200); });
 
-$('offers').innerHTML = CFG.OFFERS.map(o=>`<div class="offer">${esc(o)}</div>`).join('');
+$('offers').innerHTML = (CFG.OFFERS_ARE_DEMO ? '<div class="offer demo">عروض تجريبية</div>' : '') + CFG.DEMO_OFFERS.map(o=>`<div class="offer">${esc(o)}</div>`).join('');
 loadMenu(); renderCart();
 $('pill').textContent = micSupported() ? 'جاهز' : 'جاهز — لمس';
 if(!micSupported()) $('pill').classList.add('bad');
