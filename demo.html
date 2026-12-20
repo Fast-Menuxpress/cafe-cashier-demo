@@ -90,6 +90,8 @@ main{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:1.12fr 1f
 /* ضبط الارتفاع: كل حاجة في شاشة العميل تفضل ظاهرة، والمنيو هو اللي يتمدد */
 .kiosk>.ph,.kiosk>.mascot,.kiosk>.bubble,.kiosk>.log,.kiosk>.micbar,.kiosk>.offers,.kiosk>.cart,.kiosk>.total,.kiosk>.chips,.kiosk>#name,.kiosk>.ok{flex:none}
 .kiosk>.grid{flex:1 1 auto;min-height:88px}
+@media(min-width:761px){.log{display:none}.kiosk>.grid{max-height:none}}
+header{margin-bottom:6px}
 </style>
 </head>
 <body>
