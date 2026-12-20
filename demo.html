@@ -86,6 +86,10 @@ main{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:1.12fr 1f
 .ready button{margin-top:9px;width:100%;border:0;border-radius:10px;padding:10px;background:#1f7a4d;color:#fff;font-family:inherit;font-size:14px;font-weight:bold;cursor:pointer}
 .said{font-size:11.5px;color:#8fb7a4;text-align:center;min-height:16px}
 .foot{max-width:1500px;margin:12px auto 0;font-size:11.5px;color:#7f9c8e;text-align:center;line-height:1.7}
+
+/* ضبط الارتفاع: كل حاجة في شاشة العميل تفضل ظاهرة، والمنيو هو اللي يتمدد */
+.kiosk>.ph,.kiosk>.mascot,.kiosk>.bubble,.kiosk>.log,.kiosk>.micbar,.kiosk>.offers,.kiosk>.cart,.kiosk>.total,.kiosk>.chips,.kiosk>#name,.kiosk>.ok{flex:none}
+.kiosk>.grid{flex:1 1 auto;min-height:88px}
 </style>
 </head>
 <body>
